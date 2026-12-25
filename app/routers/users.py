@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import select
 from app.database import get_db
 from app.models import User
-from app.schemas import CreateUser, UserResponse, UpdateUser
+from app.schemas import CreateUser, UserResponse, UpdateUser, TaskResponse
 from collections.abc import Sequence
 
 router = APIRouter()
@@ -59,3 +59,12 @@ def delete_user(user_id: int, db: Session = Depends(get_db)) -> None:
 
     db.delete(user)
     db.commit()
+
+@router.get('/{user_id}/tasks', response_model=list[TaskResponse])
+def get_tasks(user_id: int, db:Session = Depends(get_db)):
+    user = db.scalars(select(User).where(User.id == user_id)).first()
+
+    if user is None:
+        raise HTTPException(status_code= 404, detail="User doesn't exist!")
+
+    return user.tasks

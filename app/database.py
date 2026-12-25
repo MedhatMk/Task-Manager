@@ -1,8 +1,10 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker , DeclarativeBase
+import os
 
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./tasks.db")
 
-engine = create_engine("sqlite:///./tasks.db", connect_args={ "check_same_thread": False})
+engine = create_engine(DATABASE_URL, connect_args={ "check_same_thread": False})
 SessionLocal = sessionmaker(bind=engine)
 
 def get_db():

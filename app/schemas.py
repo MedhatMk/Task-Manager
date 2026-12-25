@@ -11,10 +11,12 @@ class Priority(str, Enum):
 
 class CreateTask(BaseModel):
     title: str = Field(min_length = 3)
+    user_id: int | None = None
     description: str | None = None
     completed: bool = False
     priority: Priority | None = None
     due_date: date | None = None
+
 
     @field_validator("title")
     @classmethod
@@ -26,10 +28,12 @@ class CreateTask(BaseModel):
 
 class UpdateTask(BaseModel):
     title: str | None = None
+    user_id: int | None = None
     description: str| None = None
     completed: bool | None = None
     priority: Priority | None = None
     due_date: date | None = None
+
 
     @field_validator("title")
     @classmethod
@@ -42,6 +46,7 @@ class TaskResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int
     title: str
+    user_id: int | None
     description: str | None
     completed: bool
     priority: Priority | None

@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, status, HTTPException
 from sqlalchemy.orm import Session
 from sqlalchemy import select
 from app.database import get_db
-from app.models import Task
+from app.models import Task, User
 from app.schemas import TaskResponse, CreateTask, UpdateTask
 from collections.abc import Sequence
 from app.services.task_service import calculate_priority
@@ -19,6 +19,13 @@ def get_tasks(db: Session = Depends(get_db)) -> Sequence[Task]:
 
 @router.post('/', response_model=TaskResponse, status_code=status.HTTP_201_CREATED)
 def create_task(task: CreateTask, db: Session = Depends(get_db))->Task:
+
+    if task.user_id is not None:
+        user_exists = db.scalars(select(User).where(User.id == task.user_id)).first()
+        if not user_exists:
+            raise HTTPException(status_code=404, detail="User not found")
+
+
 
     priority = task.priority or calculate_priority(task.title)
     new_task = Task(**task.model_dump( exclude={"priority"}),priority=priority)
@@ -47,6 +54,12 @@ def update_task(utask: UpdateTask, task_id: int, db: Session = Depends(get_db)) 
         raise HTTPException(status_code=404, detail="Task not found")
 
     
+    if utask.user_id is not None:
+        user_exists = db.scalars(select(User).where(User.id == utask.user_id)).first()  
+        if not user_exists:
+            raise HTTPException(status_code=404, detail="User not found")
+    
+        
     updated_data = utask.model_dump(exclude_unset=True)
     if updated_data.get("priority") is None and "priority" in updated_data:
         updated_data["priority"] = "normal"

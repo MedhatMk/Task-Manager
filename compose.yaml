@@ -1,0 +1,16 @@
+
+services:
+  api:
+    build: .
+    container_name: task-manager-api
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: sqlite:////data/tasks.db
+    volumes:
+      - task-manager-data:/data
+
+volumes:
+  task-manager-data:
+    external: true
+    name: task-manager-data

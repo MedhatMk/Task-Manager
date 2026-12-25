@@ -19,6 +19,12 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
+    op.create_table(
+        "users",
+        sa.Column("id", sa.Integer(), primary_key=True),
+        sa.Column("name", sa.String(length=100), nullable=False),
+    )
+
     with op.batch_alter_table("tasks") as batch_op:
         batch_op.create_foreign_key(
             "fk_tasks_user_id",
